@@ -32,7 +32,9 @@ function Contact() {
       </div>
       <footer className={style.footer}>
         <div className={style.contact}>
-          <Link href={"Jasmix555@gmail.com"}>Mail: Jasmix555@gmail.com</Link>
+          <Link href={"mailto:Jasmix555@gmail.com"}>
+            Mail: Jasmix555@gmail.com
+          </Link>
           <p>Phone: (removed)</p>
         </div>
         <p>© 2024 Jason Ng</p>
