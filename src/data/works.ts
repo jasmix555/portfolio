@@ -102,6 +102,32 @@ export const works: Work[] = [
   },
 
   {
+    title: "Bouon Room.com",
+    group: "work",
+    page: ["Web Application Link", "GitHub Pull Request"],
+    link: [
+      "https://bouonroom.com/",
+      "https://github.com/ytdoorsdev/nanto-web/pull/1",
+    ],
+    summary:
+      "防音マンションを紹介する「防音ルームドットコム」のWebサイト。YTDoors株式会社でアルバイトのWeb開発者として、プロジェクトのセットアップから開発・デプロイまで一人で担当しました。Next.js、TypeScript、microCMS、Git、Prettierを使用。\n\nA website introducing soundproof apartments. As a part-time Web Developer at YTDoors, I worked as the sole engineer and owned the full build cycle, from project setup through deployment. Stack: Next.js, TypeScript, microCMS, Git, and Prettier.",
+    thumbnail: "https://bouonroom.com/top/main/main_pc.png",
+    method: ["Next.js", "TypeScript", "microCMS", "Git", "Prettier"],
+    category: ["Web Development", "Client Work", "Part-Time"],
+    role: ["Web開発", "アルバイト"],
+    dateCreated: "2024/07 ~ 2025/01",
+    totalTime: "~30–35 Hours",
+    status: "Live",
+    awards: [],
+    learnt:
+      "Next.jsとmicroCMSを使った実務は初めてで、サイトのセットアップからデプロイまで、一連の流れを実際の案件で経験しました。Gitで作業を進めること、先輩や周囲の人と相談・連携すること、進行中の仕事の流れに合わせて自分の作業を続けることなど、技術だけでなく仕事の進め方も学びました。\n\nThis was my first real-world experience with Next.js and microCMS. I followed the full project workflow, from setup through deployment, while learning to work with Git, communicate with senior colleagues and others, and keep my work moving as part of an ongoing project. I learned as much about working life as I did about the stack.",
+    regret:
+      "実務の流れを学び始めたところでプロジェクトが終わり、短い期間だったため、もっと長く携わりながら学びを深めたかったです。それでも、限られた時間の中で多くのことを経験できたことに感謝しています。\n\nThe engagement was short, and it ended just as I was beginning to understand the rhythm of professional work. I wish I had more time to keep contributing and deepen what I had learned, though I’m grateful for how much I experienced in that time.",
+    growth:
+      "コードを書くことだけでなく、Gitで変更を共有し、分からないことを先輩に相談し、周囲と連携しながら仕事を前に進める意識が身につきました。実務を通して、働きながら学び続け、自分の担当を最後までやり切る自信につながりました。\n\nI learned to contribute beyond writing code: sharing changes through Git, asking senior colleagues for guidance, and working with others to keep the project moving. The experience gave me confidence to keep learning on the job and take ownership of my work.",
+  },
+
+  {
     title: "Calendar App",
     group: "project",
     page: ["Web Application Link", "GitHub Link"],

@@ -86,10 +86,10 @@ export const ui = {
 
   records: {
     label: { en: "01 / RECORDS", jp: "01 / 記録" },
-    head: { en: "PERSONAL\nWORK", jp: "個人制作" },
+    head: { en: "SELECTED\nWORK", jp: "制作実績" },
     nda: {
-      en: "CLIENT WORK: UNDER NDA — NOT FILED",
-      jp: "受託案件：守秘義務のため非掲載",
+      en: "OTHER CLIENT WORK: UNDER NDA — NOT FILED",
+      jp: "その他の受託案件：守秘義務のため非掲載",
     },
     sort: { en: "SORT", jp: "並び替え" },
     sortRecent: { en: "RECENT ↓", jp: "新しい順" },

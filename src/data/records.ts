@@ -175,6 +175,24 @@ export const records: RecordRow[] = [
   },
   {
     rec: "06",
+    slug: "bouon-room",
+    title: { en: "Bouon Room.com", jp: "防音ルームドットコム" },
+    subtitle: {
+      en: "SOUNDPROOF APARTMENT SITE · PART-TIME BUILD",
+      jp: "防音マンション紹介サイト・アルバイト制作",
+    },
+    stack: "NEXT.JS · TS · MICROCMS · GIT · PRETTIER",
+    period: "2024/07—2025/01",
+    year: 2024,
+    hours: "30—35",
+    hoursValue: 33,
+    unmeasured: true,
+    role: { en: "PART-TIME — WEB DEVELOPER", jp: "アルバイト — Web開発" },
+    award: NONE,
+    work: byTitle("Bouon Room.com"),
+  },
+  {
+    rec: "07",
     slug: "tiny-taskers",
     title: { en: "Tiny Taskers", jp: "お手伝いアプリ" },
     subtitle: {
@@ -191,7 +209,7 @@ export const records: RecordRow[] = [
     work: byTitle("Tiny Taskers"),
   },
   {
-    rec: "07",
+    rec: "08",
     slug: "spacelang",
     title: { en: "SpaceLang", jp: "スラング学習アプリ" },
     subtitle: {
@@ -218,7 +236,7 @@ export const records: RecordRow[] = [
     work: byTitle("SpaceLang"),
   },
   {
-    rec: "08",
+    rec: "09",
     slug: "attendance",
     title: { en: "Attendance", jp: "出退勤管理" },
     subtitle: {
@@ -235,7 +253,7 @@ export const records: RecordRow[] = [
     work: byTitle("Attendance"),
   },
   {
-    rec: "09",
+    rec: "10",
     slug: "sakamachi",
     title: { en: "Sakamachi", jp: "酒街" },
     subtitle: {
