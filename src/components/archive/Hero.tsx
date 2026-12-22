@@ -78,9 +78,8 @@ export default function Hero({ assemble = false }: { assemble?: boolean }) {
   const { lang } = useLang();
   const { enabled } = useMotionEnabled();
 
-  // The display word is localised too: EN signs the archive with the name, JP
-  // names the thing. The resolve runs left→right across whatever it is, so the
-  // line offsets are counted from the lines actually on screen.
+  // The name appears in both locales. The resolve runs left→right across it,
+  // so the line offsets are counted from the lines actually on screen.
   const lines = t(ui.hero.wordmark, lang).split("\n");
   const wordLength = lines.reduce((n, l) => n + l.length, 0);
   const offsets: number[] = [];
@@ -108,20 +107,19 @@ export default function Hero({ assemble = false }: { assemble?: boolean }) {
         >
           <span>{t(ui.hero.role, lang)}</span>
           <span>{t(ui.hero.place, lang)}</span>
-          <span className="text-signal">{t(ui.hero.open, lang)}</span>
         </div>
 
         <div
           className={`mt-7 lg:mt-[52px] lg:grid lg:grid-cols-[1fr_340px] lg:items-start lg:gap-16${pl(2)}`}
         >
           <h1
-            className={`${lang === "jp" ? "lg:-ml-2" : "lg:-ml-3.5"} ${headline(
-              lang,
+            className={`lg:-ml-3.5 ${headline(
+              "en",
               // 196px is for 1440. JASON is ~3.8 × its size wide and its column
               // is the viewport less margins, aside and gap, so below ~1350 it
               // follows the column instead of pushing the aside past the margin.
               "text-[88px] leading-[0.84] tracking-[-0.05em] lg:text-[clamp(120px,calc((100vw-640px)/3.8),196px)] lg:tracking-[-0.055em]",
-              "text-[44px] leading-[1.15] lg:text-[136px] lg:leading-[1.04]"
+              ""
             )}`}
           >
             {lines.map((line, i) => (

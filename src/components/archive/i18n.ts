@@ -56,11 +56,8 @@ export const ui = {
 
   hero: {
     role: { en: "FRONTEND ENGINEER", jp: "フロントエンドエンジニア" },
-    place: { en: "OSAKA · JP — 34.69N 135.50E", jp: "大阪・日本 — 34.69N 135.50E" },
-    open: { en: "● OPEN TO WORK", jp: "● 求職中" },
-    // The display word itself is localised: the EN locale signs the archive
-    // with the name, the JP locale names the thing.
-    wordmark: { en: "JASON\nNG", jp: "記録の棚" },
+    place: { en: "OSAKA · JP", jp: "大阪・日本" },
+    wordmark: { en: "JASON\nNG", jp: "JASON\nNG" },
     fileLabel: { en: "FILE", jp: "概要" },
     file: {
       en: "Frontend engineer in Osaka. Contract work on corporate promotional sites; personal builds from geolocation memory apps to realtime calendars. This site is the archive — every record comes with what I learned building it.",
