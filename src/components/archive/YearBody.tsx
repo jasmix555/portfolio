@@ -4,12 +4,6 @@ import { useLang } from "./LanguageProvider";
 import { bodyFace, t, ui } from "./i18n";
 import type { ModalTarget } from "./useArchiveRoute";
 
-/**
- * The YEAR kind — a phase now, not a single year. Same panel as a record,
- * fewer fields: what the stretch was, what shipped in it, and the records
- * filed under it, each openable, so the track is a way into the archive
- * rather than a list beside it.
- */
 export default function YearBody({
   year,
   stepLabel,
@@ -28,7 +22,6 @@ export default function YearBody({
     <>
       <div className="flex flex-wrap items-end justify-between gap-4 border-b border-g5 pb-5">
         <div className="flex items-end gap-4">
-          {/* A span of years is a number, not copy — Latin in both locales. */}
           <h2 className="text-[40px] font-extrabold tracking-[-0.045em] [font-stretch:112%] lg:text-[64px]">
             {span}
           </h2>
@@ -38,7 +31,7 @@ export default function YearBody({
             </span>
           )}
         </div>
-        <span className="font-mono text-label text-g5">{stepLabel}</span>
+        <span className="font-mono text-label text-g6">{stepLabel}</span>
       </div>
 
       <p className={`mt-8 max-w-prose text-g7 ${bodyFace(lang)}`}>
@@ -72,7 +65,7 @@ export default function YearBody({
         </span>
 
         {filed.length === 0 ? (
-          <p className="mt-4 font-mono text-[13px] text-g5">
+          <p className="mt-4 font-mono text-[13px] text-g6">
             {t(ui.modal.noneThisYear, lang)}
           </p>
         ) : (
@@ -87,14 +80,10 @@ export default function YearBody({
                 }`}
               >
                 <span className="flex min-w-0 items-baseline gap-3 lg:gap-4">
-                  <span className="shrink-0 font-mono text-[12px] text-g5 transition-colors duration-flick ease-snap group-hover:text-signal">
+                  <span className="shrink-0 font-mono text-[12px] text-g6 transition-colors duration-flick ease-snap group-hover:text-bone">
                     {r.rec}
                   </span>
-                  {/* `min-w-0`, or the row cannot shrink below the width of the
-                      title: `word-break: keep-all` is set globally for kinsoku,
-                      which leaves a Japanese title one unbreakable run as far as
-                      intrinsic sizing is concerned, and a flex item at
-                      `min-width: auto` sizes to exactly that. */}
+                  {/* min-w-0 lets the row shrink: `word-break: keep-all` stops a Japanese title wrapping. */}
                   <span
                     className={`min-w-0 border-b-2 border-transparent pb-px transition-colors duration-flick ease-snap group-hover:border-signal ${
                       lang === "jp"

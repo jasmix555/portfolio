@@ -20,8 +20,6 @@ export function MotionProvider({ children }: { children: ReactNode }) {
   const [enabled, setEnabled] = useState(true);
 
   useEffect(() => {
-    // The manual pause toggle was removed — motion is on for everyone except
-    // users who ask for reduced motion at the OS level.
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       setEnabled(false);
     }

@@ -6,7 +6,7 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint"
+    "lint": "eslint --ext .js,.ts,.tsx src"
   },
   "engines": {
     "node": "22.x"
@@ -16,17 +16,12 @@
     "framer-motion": "^10.18.0",
     "next": "^16.2.9",
     "react": "^18",
-    "react-dom": "^18",
-    "react-icons": "^4.12.0",
-    "react-intersection-observer": "^9.5.3",
-    "sass": "^1.69.5",
-    "three": "^0.158.0"
+    "react-dom": "^18"
   },
   "devDependencies": {
     "@types/node": "^20",
     "@types/react": "^18",
     "@types/react-dom": "^18",
-    "@types/three": "^0.158.2",
     "autoprefixer": "^10.5.0",
     "eslint": "^8",
     "eslint-config-next": "14.0.2",

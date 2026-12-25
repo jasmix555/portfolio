@@ -97,8 +97,7 @@ export const works: Work[] = [
     totalTime: "~4–6 Hours",
     status: "Live",
     awards: [],
-    // learnt / regret / growth are Jason's own — left empty on purpose, so the
-    // record prints "Not written yet." rather than something he did not say.
+    // Left empty on purpose: only Jason writes learnt / regret / growth.
   },
 
   {

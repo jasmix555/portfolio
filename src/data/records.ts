@@ -2,29 +2,11 @@ import { works, type Work } from "./works";
 import type { Lang, Pair } from "@/components/archive/i18n";
 
 /**
- * — REC ARCHIVE index —
- *
- * The records table prints short forms of the data in `works`: a file number, a
- * localised title, and abbreviated stack / period / award strings. Those live
- * here rather than inside each `Work` so the record content stays one readable
- * object and the display layer stays one readable table.
- *
- * Numbers are real and every total is derived, so the archive can never print a
- * figure that has drifted from the records. Reminiscape's open range is counted
- * at its midpoint, as the design brief specifies; records with no measured
- * hours set `hoursValue: 0` and flag `unmeasured`, which is what puts the `+`
- * on the printed totals.
+ * Short table forms of `works.ts`; totals are derived from these rows.
+ * Hour ranges count at their midpoint, and `unmeasured` puts a `+` on the totals.
  */
 
-/**
- * `works.ts` stores its long-form prose as a single "JP\n\nEN" string. Split it
- * once, here, into a real pair — the render layer only ever sees one language.
- *
- * A field with no separator is an authoring mistake, not something to paper
- * over: returning the same string for both locales is precisely how Japanese
- * ends up printed under an English heading. So it returns null, the field
- * prints "not written yet", and dev builds say which one to fix.
- */
+/** Splits the "JP\n\nEN" strings in works.ts; null if a language is missing. */
 const split = (s: string | undefined, where: string): Pair | null => {
   if (!s) return null;
   const [jp, ...rest] = s.split("\n\n").map((p) => p.trim());
@@ -44,22 +26,17 @@ export type RecordRow = {
   subtitle: Pair;
   stack: string;
   period: string;
-  /** Start year, so a timeline year can gather the records filed under it. */
+  /** Start year. */
   year: number;
   hours: string;
   hoursValue: number;
   unmeasured?: boolean;
-  /** Honest on solo work: "lead" only where there was a team to lead. */
   role: Pair;
-  /** Short form for the table; `—` when there is none. */
   award: Pair;
-  /** Long form for the modal's AWARD cell. */
   awardLong?: Pair;
-  /** Carries the `CONCEPT` chip and answers the CONCEPT filter. */
   concept?: boolean;
-  /** Featured in 02 IDEAS — the only place the `OPEN ↗` tag appears. */
+  /** Featured in 02 IDEAS. */
   idea?: boolean;
-  /** 02 IDEAS leads with the one thing to take from the build, in signal. */
   takeaway?: Pair;
   blurb?: Pair;
   work: Work;
@@ -73,7 +50,7 @@ const byTitle = (title: string) => {
 
 const NONE: Pair = { en: "—", jp: "—" };
 
-/** File order — REC 01 is the most recent record. */
+/** File order: REC 01 is the newest. */
 export const records: RecordRow[] = [
   {
     rec: "01",
@@ -86,8 +63,6 @@ export const records: RecordRow[] = [
     stack: "REACT · NEXT.JS · TAILWIND",
     period: "2026 — LIVE",
     year: 2026,
-    // Estimated at one to two working days, not clocked — so it counts at its
-    // midpoint and still flags the total as a floor, same as Reminiscape's range.
     hours: "8—16",
     hoursValue: 12,
     unmeasured: true,
@@ -98,9 +73,6 @@ export const records: RecordRow[] = [
   {
     rec: "02",
     slug: "sakaemachi-gallery",
-    // Named for what it is once deployed, not for the repository it lives in:
-    // the storefront calls itself 栄町食品店 / SAKAEMACHI GROCERY, and that is
-    // what the LIVE link opens. The slug still follows the repo.
     title: { en: "Sakaemachi Grocery", jp: "栄町食品店" },
     subtitle: {
       en: "EC STOREFRONT, ASKED FOR · SOLO BUILD",
@@ -109,8 +81,6 @@ export const records: RecordRow[] = [
     stack: "REACT · TS · VITE · SCSS",
     period: "2026/07—08 — LIVE",
     year: 2026,
-    // Stated as four to six hours rather than clocked, so it counts at the
-    // midpoint and keeps the ledger total honest as a floor.
     hours: "4—6",
     hoursValue: 5,
     unmeasured: true,
@@ -164,7 +134,7 @@ export const records: RecordRow[] = [
     period: "2024/11—2025/02",
     year: 2024,
     hours: "300—400",
-    hoursValue: 350, // midpoint of the stated range
+    hoursValue: 350,
     role: { en: "SOLO — ENG + DESIGN", jp: "単独 — 実装 + デザイン" },
     award: { en: "CORPORATE PRIZE", jp: "企業賞" },
     awardLong: {
@@ -282,19 +252,16 @@ export const records: RecordRow[] = [
   },
 ];
 
-/** The two entries 02 IDEAS features, in file order. */
 export const ideas = records.filter((r) => r.idea);
 
 export const bySlug = (slug: string) => records.find((r) => r.slug === slug);
 
-/** The three review fields, split into real locale pairs. */
 export const review = (r: RecordRow) => ({
   learnt: split(r.work.learnt, `${r.slug}.learnt`),
   regret: split(r.work.regret, `${r.slug}.regret`),
   growth: split(r.work.growth, `${r.slug}.growth`),
 });
 
-/** Case-study prose lives in `caseStudies.ts`; the rest fall back to summary. */
 export const summary = (r: RecordRow) => split(r.work.summary, `${r.slug}.summary`);
 
 export const awardCount = (r: RecordRow) => r.work.awards?.length ?? 0;
@@ -304,15 +271,12 @@ export const links = (r: RecordRow) => ({
   code: r.work.link[1],
 });
 
-/** Hero ledger + index header figures — all derived from the records above. */
 export const ledger = {
   hours: records.reduce((n, r) => n + r.hoursValue, 0),
-  /** True while any record's hours are unmeasured — prints totals as `622+`. */
   hoursOpen: records.some((r) => r.unmeasured),
   records: records.length,
   awards: records.reduce((n, r) => n + awardCount(r), 0),
   years: "2022—26",
 };
 
-/** `622+` / `622` — the printed total, honest about unmeasured records. */
 export const totalHours = `${ledger.hours}${ledger.hoursOpen ? "+" : ""}`;

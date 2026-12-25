@@ -1,13 +1,10 @@
-// Case-study narratives for flagship projects, keyed by Work.title.
-// Content is derived strictly from Jason's own descriptions / awards / metrics —
-// no invented performance numbers. Replace the “— add a number” hints with real
-// figures (registrations, load time, users, etc.) when you have them.
+// Keyed by Work.title. Use only Jason's own descriptions, awards and metrics.
 
 type Pair = { en: string; jp: string };
 export type CaseStudy = {
-  problem: Pair; // the brief / why it existed
-  approach: Pair; // what you decided + owned
-  outcome: Pair; // result (truthful signals: awards, shipped, scope)
+  problem: Pair;
+  approach: Pair;
+  outcome: Pair;
 };
 
 export const caseStudies: Record<string, CaseStudy> = {

@@ -3,7 +3,6 @@ import { headline, t, ui } from "./i18n";
 import { useReveal } from "./motion";
 import Stamp from "./Stamp";
 
-/** One filled action; the profiles are text links, not four more buttons. */
 const PROFILES = [
   { href: "https://github.com/jasmix555", label: ui.buttons.github },
   {
@@ -16,15 +15,13 @@ const PROFILES = [
 export default function Contact() {
   const { lang } = useLang();
   const face = lang === "jp" ? "font-jp" : "font-mono";
-  // The ask, then the ways to answer it — two groups, so the buttons are not
-  // already on screen and finished by the time HIRE ME. has landed.
   const ask = useReveal<HTMLDivElement>();
   const acts = useReveal<HTMLDivElement>();
 
   return (
     <footer
       id="contact"
-      className="flex flex-col justify-between gap-10 px-5 pb-9 pt-12 lg:min-h-[420px] lg:gap-0 lg:px-24 lg:pb-9 lg:pt-13"
+      className="flex flex-col justify-between gap-10 px-5 pb-9 pt-12 lg:min-h-[420px] lg:gap-0 lg:px-24 lg:pb-9 lg:pt-[52px]"
     >
       <div
         ref={ask.ref}
@@ -36,9 +33,6 @@ export default function Contact() {
           >
             {t(ui.contact.label, lang)}
           </div>
-          {/* JP size follows the column: 働きませんか。 is seven characters and
-              the column is the viewport less margins, aside and gap — 104px
-              only once there is room for it. */}
           <h2
             className={`mt-3 whitespace-pre-line ${headline(
               lang,
@@ -73,7 +67,7 @@ export default function Contact() {
               {t(ui.buttons.mail, lang)}
             </a>
             <a
-              href="/cv_jason.pdf"
+              href="/Jason_work-exp.pdf"
               className={`flex-1 border border-g5 px-6 py-4 text-center text-[12px] tracking-btn text-bone transition-colors duration-flick ease-snap hover:border-bone hover:bg-bone hover:text-ground lg:flex-none ${face}`}
             >
               {t(ui.buttons.cv, lang)}
@@ -90,7 +84,7 @@ export default function Contact() {
                 href={p.href}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="border-b border-g5 pb-0.5 text-g7 transition-colors duration-flick ease-snap hover:border-bone hover:text-bone"
+                className="border-b border-g5 pb-0.5 pt-1 text-g7 transition-colors duration-flick ease-snap hover:border-bone hover:text-bone"
               >
                 {t(p.label, lang)}
               </a>
@@ -106,7 +100,7 @@ export default function Contact() {
             <Stamp size={34} />
           </span>
           <div
-            className={`whitespace-pre-line text-[12px] leading-[1.9] tracking-meta text-g5 lg:whitespace-pre lg:text-right ${face}`}
+            className={`whitespace-pre-line text-[12px] leading-[1.9] tracking-meta text-g6 lg:whitespace-pre lg:text-right ${face}`}
           >
             {t(ui.contact.colophon, lang)}
           </div>

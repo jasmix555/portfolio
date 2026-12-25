@@ -4,26 +4,12 @@ import { headline, t, ui } from "./i18n";
 import { useReveal } from "./motion";
 import type { ModalTarget } from "./useArchiveRoute";
 
-/**
- * 02 IDEAS — two concepts, one point each.
- *
- * This was a poster: a 160px title and 168px of air above two thumbnails in a
- * hairline strip. It looked considered and said almost nothing. Each entry now
- * leads with the single thing a reader should take from it — that one was the
- * first team he led, that the other went from blank file to judged work in a
- * weekend — stated in the signal colour before any detail.
- *
- * These two are still the only place the `OPEN ↗` tag appears: a click target
- * with room around it, where the records table would repeat itself eight times.
- */
 export default function Ideas({
   onOpen,
 }: {
   onOpen: (next: NonNullable<ModalTarget>) => void;
 }) {
   const { lang } = useLang();
-  // Two groups, because the entries sit a screen below the heading: one
-  // observer on the section would have played both before either was read.
   const head = useReveal<HTMLDivElement>();
   const grid = useReveal<HTMLDivElement>();
 
@@ -87,9 +73,7 @@ export default function Ideas({
                   width={620}
                   height={349}
                   loading="lazy"
-                  // The captures are 16:9; a fixed 200px height cropped a third
-                  // of each one away, logo and headline included.
-                  className="block aspect-video w-full object-coverbrightness-[0.85] contrast-125 grayscale outline-bone transition-[transform,filter] duration-quick ease-snap group-hover:scale-[1.04] group-hover:outline group-hover:outline-1 group-hover:brightness-100 group-hover:contrast-[1.06] group-hover:saturate-[1.04] group-hover:grayscale-0"
+                  className="block aspect-video w-full object-cover brightness-[0.85] contrast-125 grayscale outline-bone transition-[transform,filter] duration-quick ease-snap group-hover:scale-[1.04] group-hover:outline group-hover:outline-1 group-hover:brightness-100 group-hover:contrast-[1.06] group-hover:saturate-[1.04] group-hover:grayscale-0"
                 />
               )}
 
@@ -124,7 +108,7 @@ export default function Ideas({
                 </p>
               )}
 
-              <div className="flex flex-wrap justify-between gap-x-5 gap-y-1 border-t border-rule pt-3 font-mono text-[12px] tracking-meta text-g5">
+              <div className="flex flex-wrap justify-between gap-x-5 gap-y-1 border-t border-rule pt-3 font-mono text-[12px] tracking-meta text-g6">
                 <span className={lang === "jp" ? "font-jp" : undefined}>
                   {r.year} · {t(r.award, lang)} · {r.hours} HRS
                 </span>

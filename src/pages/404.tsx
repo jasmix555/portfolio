@@ -1,12 +1,9 @@
 import Head from "next/head";
+import Link from "next/link";
 import { ArchiveNav, DotField } from "@/components/archive";
 import { useLang } from "@/components/archive/LanguageProvider";
 import { bodyFace, headline, t, ui } from "@/components/archive/i18n";
 
-/**
- * 02.9 — the only other page. Same ground, same two background layers, no
- * illustration: a record slip with nothing on it.
- */
 export default function NotFiled() {
   const { lang } = useLang();
   const face = lang === "jp" ? "font-jp" : "font-mono";
@@ -47,23 +44,22 @@ export default function NotFiled() {
               {t(ui.notFound.body, lang)}
             </p>
             <div className="flex flex-wrap gap-2">
-              <a
+              <Link
                 href="/"
                 className={`bg-signal px-4 py-3 text-label font-semibold tracking-btn text-ground transition-colors duration-flick ease-snap hover:bg-bone ${face}`}
               >
                 {t(ui.notFound.toIndex, lang)}
-              </a>
-              <a
+              </Link>
+              <Link
                 href="/#records"
                 className={`border border-g5 px-4 py-3 text-label tracking-btn text-bone transition-colors duration-flick ease-snap hover:border-bone hover:bg-bone hover:text-ground ${face}`}
               >
                 {t(ui.notFound.toRecords, lang)}
-              </a>
+              </Link>
             </div>
           </div>
         </div>
 
-        {/* The section terminator, with nothing on it — which is the page. */}
         <div
           aria-hidden
           className="mx-auto w-full max-w-content border-t-[3px] border-bone"

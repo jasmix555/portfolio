@@ -45,7 +45,6 @@ const FILTERS: {
   },
 ];
 
-/** `REC 04 · 2024/11—2025/02 · 企業賞` — the mobile row's whole first line. */
 const metaLine = (r: RecordRow, lang: Lang) =>
   [
     `REC ${r.rec}`,
@@ -56,19 +55,15 @@ const metaLine = (r: RecordRow, lang: Lang) =>
     .filter(Boolean)
     .join(" · ");
 
-/** 88×56 contact-sheet crop, or the empty plate for a record with no capture. */
 function Thumb({ src }: { src: string }) {
   if (!src) {
     return (
-      <span className="flex h-14 w-[88px] items-center justify-center border border-rule font-mono text-[12px] tracking-[0.1em] text-g5">
+      <span className="flex h-14 w-[88px] items-center justify-center border border-rule font-mono text-[12px] tracking-[0.1em] text-g6">
         —
       </span>
     );
   }
   return (
-    // Greyscale at rest; on row hover it takes its colour back, gains a bone
-    // edge and grows 1.12× from its centre, so the ~5px of growth splits across
-    // both sides of the 20px gutter and never crowds the title.
     // eslint-disable-next-line @next/next/no-img-element
     <img
       src={src}
@@ -93,16 +88,12 @@ export default function Records({
   const { enabled } = useMotionEnabled();
   const { lang } = useLang();
 
-  // The controls live in the URL, so a sorted, filtered view is a link you can
-  // send. Anything the URL offers is checked against the keys that exist —
-  // `?sort=' OR 1=1` just gets the default, it does not become a state value.
   const sort = SORTS.some((s) => s.key === query.sort)
     ? (query.sort as Sort)
     : "recent";
   const filter = FILTERS.some((f) => f.key === query.filter)
     ? (query.filter as Filter)
     : "all";
-  // Defaults are dropped rather than written, so a plain visit stays `/`.
   const setSort = (key: Sort) =>
     onQuery({ sort: key === "recent" ? null : key });
   const setFilter = (key: Filter) =>
@@ -116,19 +107,14 @@ export default function Records({
     if (sort === "awards")
       return [...r].sort((a, b) => awardCount(b) - awardCount(a));
     if (sort === "az")
-      // Sorted in the locale actually on screen, not in English behind it.
       return [...r].sort((a, b) => a.title[lang].localeCompare(b.title[lang]));
-    return r; // file order
+    return r;
   }, [sort, filter, lang]);
 
-  // Three groups. Inside the header nothing carries an explicit delay: the
-  // token classes already order themselves — rule at 0, head at 80ms, label
-  // and meta at 160ms — so the sequence lives in one place, in the CSS.
   const head = useReveal<HTMLElement>();
   const table = useReveal<HTMLDivElement>();
   const stack = useReveal<HTMLDivElement>();
 
-  // Reordering is a FLIP on y only — Framer's `layout` is exactly that.
   const flip = enabled
     ? {
         layout: "position" as const,
@@ -149,10 +135,6 @@ export default function Records({
       className="px-5 pb-16 pt-16 lg:px-24 lg:pb-[72px] lg:pt-16"
     >
       <div className="mx-auto w-full max-w-content">
-        {/* The 3px rule is an element rather than a border because it draws
-            itself: scaleX from the left, with the head 80ms behind it. A
-            border cannot be animated from nothing, and the rule arriving
-            first is what makes the head look filed rather than dropped. */}
         <header
           ref={head.ref}
           className="flex flex-col pb-3.5 lg:flex-row lg:items-end lg:justify-between lg:gap-6"
@@ -163,9 +145,6 @@ export default function Records({
             >
               {t(ui.records.label, lang)}
             </div>
-            {/* Two lines at every width. It was forced onto one at 1440, but the
-                head plus the meta column is wider than the 1248 content box
-                there, so the last letter ran out under the meta. */}
             <h2
               className={`mt-2.5 whitespace-pre-line ${headline(
                 lang,
@@ -177,7 +156,6 @@ export default function Records({
             </h2>
           </div>
 
-          {/* Header meta is pure metadata — sort and filter get their own bar. */}
           <div
             className={`mt-2 text-label leading-[1.9] tracking-meta text-g6 lg:mt-0 lg:text-right min-[1440px]:shrink-0 min-[1440px]:whitespace-nowrap ${
               lang === "jp" ? "font-jp" : "font-mono"
@@ -196,7 +174,6 @@ export default function Records({
           className={`block h-[3px] bg-bone ${head.rv("rule")}`}
         />
 
-        {/* — Sort / filter control bar — */}
         <div className="mt-8 hidden items-center justify-between gap-10 border-b border-rule border-t-g5 py-3.5 min-[1024px]:flex min-[1024px]:border-t">
           <div className="flex items-center gap-5">
             <span
@@ -262,7 +239,7 @@ export default function Records({
             </div>
             <span
               aria-live="polite"
-              className={`text-label tracking-meta text-g5 ${
+              className={`text-label tracking-meta text-g6 ${
                 lang === "jp" ? "font-jp" : "font-mono"
               }`}
             >
@@ -271,8 +248,6 @@ export default function Records({
           </div>
         </div>
 
-        {/* — Table: the design width and up. Below it the title column cannot
-            hold a 34px record title, so the stack takes over. — */}
         <div className="hidden min-[1440px]:block">
           <div
             className={`grid ${COLS} gap-5 border-b border-g5 py-3 text-label text-g6 ${
@@ -300,13 +275,11 @@ export default function Records({
                   i === rows.length - 1 ? "border-g5" : "border-rule"
                 } ${table.rv("row")}`}
               >
-                <span className="font-mono text-[12px] text-g5 transition-colors duration-flick ease-snap group-hover:text-signal">
+                <span className="font-mono text-[12px] text-g6 transition-colors duration-flick ease-snap group-hover:text-bone">
                   {r.rec}
                 </span>
                 <Thumb src={r.work.thumbnail} />
                 <span className="min-w-0">
-                  {/* The rule's space is reserved at rest, so the title's
-                      metrics never move — no reflow, no wrap. */}
                   <span
                     className={`whitespace-nowrap border-b-2 border-transparent pb-px transition-colors duration-flick ease-snap group-hover:border-signal ${titleFace}`}
                   >
@@ -327,9 +300,6 @@ export default function Records({
                 <span className="font-mono text-[13px] tabular-nums text-bone">
                   {r.hours}
                 </span>
-                {/* The award, or nothing. A review tick that is true of every
-                    row tells the reader nothing, so the column doesn't print
-                    one. */}
                 <span
                   className={`text-[12px] text-g6 transition-colors duration-flick ease-snap group-hover:text-g7 ${
                     lang === "jp" ? "font-jp" : "font-mono"
@@ -342,7 +312,7 @@ export default function Records({
           </div>
 
           <div
-            className={`mt-4 flex justify-between gap-10 text-label tracking-meta text-g5 ${
+            className={`mt-4 flex justify-between gap-10 text-label tracking-meta text-g6 ${
               lang === "jp" ? "font-jp" : "font-mono"
             }`}
           >
@@ -355,8 +325,6 @@ export default function Records({
           </div>
         </div>
 
-        {/* — Stack: below the design width. The table is dropped, not scrolled
-            sideways. — */}
         <div ref={stack.ref} className="mt-5 min-[1440px]:hidden">
           {rows.map((r, i) => (
             <motion.button
@@ -371,7 +339,7 @@ export default function Records({
             >
               <div className="min-w-0">
                 <div
-                  className={`text-[12px] text-g5 ${
+                  className={`text-[12px] text-g6 ${
                     lang === "jp" ? "font-jp" : "font-mono"
                   }`}
                 >
@@ -386,7 +354,7 @@ export default function Records({
               </div>
               <div className="text-right font-mono text-[13px] tabular-nums text-bone">
                 {r.hours}
-                <div className="text-[12px] text-g5">
+                <div className="text-[12px] text-g6">
                   {t(ui.records.colHours, lang)}
                 </div>
               </div>
@@ -395,7 +363,7 @@ export default function Records({
         </div>
 
         <div
-          className={`mt-3 flex flex-col gap-1 text-label tracking-meta text-g5 min-[1440px]:hidden ${
+          className={`mt-3 flex flex-col gap-1 text-label tracking-meta text-g6 min-[1440px]:hidden ${
             lang === "jp" ? "font-jp" : "font-mono"
           }`}
         >

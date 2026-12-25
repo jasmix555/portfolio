@@ -12,7 +12,6 @@ import { headline, t, ui, type Pair } from "./i18n";
 import { stagger, useReveal } from "./motion";
 import type { ModalTarget } from "./useArchiveRoute";
 
-/** The dashed 32.7px tick track that heads each stack band. */
 const TICKS =
   "h-px bg-[repeating-linear-gradient(90deg,rgba(242,240,235,0.28)_0_1px,transparent_1px_32.7px)]";
 
@@ -25,18 +24,11 @@ export default function Profile({
   onOpen: (next: NonNullable<ModalTarget>) => void;
 }) {
   const { lang } = useLang();
-  // Four groups, top to bottom. `stack` is already the data import, so the
-  // reveal over the bars is `bars`.
   const head = useReveal<HTMLDivElement>();
   const glance = useReveal<HTMLDivElement>();
   const track = useReveal<HTMLDivElement>();
   const bars = useReveal<HTMLDivElement>();
 
-  /**
-   * Four figures before anything else. Two are derived from the records so
-   * they cannot drift; the board printed "ACROSS 12 RECORDS" against a table
-   * of 8, which is exactly the drift deriving them prevents.
-   */
   const figures: { value: string; label: Pair }[] = [
     { value: "4", label: ui.profile.glanceYears },
     {
@@ -53,10 +45,6 @@ export default function Profile({
   const daily = stack.filter((s) => s.group === "daily");
   const product = stack.filter((s) => s.group === "product");
 
-  // Only the bar itself reveals. The row around it — the name, and above all
-  // the number — is on the page from frame 0, so the measurement never lives
-  // inside an animation and a stalled frame loop costs the chart nothing but
-  // its entrance.
   const bar = (s: StackRow, i: number) => (
     <div key={s.name} className={`${ROW} border-t border-rule py-2.5`}>
       <span className={`text-[14px] lg:text-[16px] ${lang === "jp" ? "font-jp" : ""}`}>
@@ -78,7 +66,7 @@ export default function Profile({
   const bandHead = (label: Pair, unit?: boolean) => (
     <div className={`${ROW} border-t border-g5 py-2.5 ${bars.rv("text")}`}>
       <span
-        className={`text-[12px] tracking-meta text-g5 ${
+        className={`text-[12px] tracking-meta text-g6 ${
           lang === "jp" ? "font-jp" : "font-mono"
         }`}
       >
@@ -86,7 +74,7 @@ export default function Profile({
       </span>
       <span className={TICKS} />
       {unit ? (
-        <span className="text-right font-mono text-[12px] text-g5">
+        <span className="text-right font-mono text-[12px] text-g6">
           {t(ui.profile.months, lang)}
         </span>
       ) : (
@@ -98,7 +86,6 @@ export default function Profile({
   return (
     <section id="profile" className="px-5 py-14 lg:px-24 lg:pb-[72px] lg:pt-16">
       <div className="mx-auto w-full max-w-content">
-        {/* Header */}
         <div
           ref={head.ref}
           className="grid items-end gap-8 pb-7 lg:grid-cols-[1fr_400px] lg:gap-16"
@@ -121,9 +108,6 @@ export default function Profile({
           </div>
 
           <div className={`group flex items-end gap-5 ${head.rv("strip")}`}>
-            {/* The only colour image on the site — a person is not a specimen.
-                It grows a little under the pointer, from its own centre, so the
-                one photograph here answers a hover like everything else does. */}
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src="/profile/profile.webp"
@@ -148,10 +132,6 @@ export default function Profile({
           className={`block h-[3px] bg-bone ${head.rv("rule")}`}
         />
 
-        {/* Glance strip — the five-second read. One reveal for the whole
-            register: four figures arriving one after another would read as a
-            list of numbers being counted out, and it is one fact in four
-            parts. */}
         <div
           ref={glance.ref}
           className={`mt-8 grid grid-cols-2 gap-8 border-b border-g5 pb-8 lg:mt-10 lg:grid-cols-4 lg:gap-12 lg:pb-9 ${glance.rv(
@@ -175,7 +155,6 @@ export default function Profile({
         </div>
 
         <div className="mt-10 grid gap-12 lg:mt-11 lg:grid-cols-[1fr_620px] lg:gap-[88px]">
-          {/* — Bio + track — */}
           <div ref={track.ref}>
             <div className={`font-mono text-label text-g6 ${track.rv("text")}`}>
               {t(ui.profile.bio, lang)}
@@ -213,13 +192,13 @@ export default function Profile({
                   style={track.delay(i + 4)}
                   className={`group grid grid-cols-[72px_1fr] gap-5 border-t py-4 text-left transition-colors duration-flick ease-snap lg:grid-cols-[96px_1fr] lg:gap-6 ${track.rv("row")} ${
                     p.now
-                      ? "border-t-g5 border-b border-g5 bg-g1"
+                      ? "border-t-g5 border-b border-g5"
                       : "border-rule hover:bg-g2"
                   }`}
                 >
                   <span
                     className={`whitespace-pre-line font-mono text-[13px] leading-[1.7] tracking-[0.1em] ${
-                      p.now ? "text-signal" : "text-g5 group-hover:text-signal"
+                      p.now ? "text-signal" : "text-g6 group-hover:text-bone"
                     }`}
                   >
                     {p.now ? `2026\n${t(ui.profile.now, lang)}` : p.label}
@@ -236,7 +215,6 @@ export default function Profile({
             </div>
           </div>
 
-          {/* — Core stack as measured data, never badges — */}
           <div ref={bars.ref}>
             <div
               className={`flex justify-between gap-5 font-mono text-label text-g6 ${bars.rv("text")}`}
@@ -247,16 +225,12 @@ export default function Profile({
               <span className="hidden lg:inline">{t(ui.profile.axis, lang)}</span>
             </div>
 
-            {/* The stagger runs continuously down both bands rather than
-                restarting at PRODUCT WORK — seven rows read as one cascade,
-                and a restart halfway looks like a stutter. */}
             <div className="mt-4 flex flex-col">
               {bandHead(ui.profile.groupDaily, true)}
               {daily.map((s, i) => bar(s, i))}
               {bandHead(ui.profile.groupProduct)}
               {product.map((s, i) => bar(s, daily.length + i))}
 
-              {/* Everything real but not worth a bar of its own. */}
               <div
                 className={`mt-0.5 border-t border-g5 pt-3.5 text-[12px] leading-[2] tracking-[0.12em] text-g6 ${
                   lang === "jp" ? "font-jp" : "font-mono"

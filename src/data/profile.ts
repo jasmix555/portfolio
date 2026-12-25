@@ -3,11 +3,9 @@ import type { Pair } from "@/components/archive/i18n";
 const GH = "https://github.com/jasmix555";
 
 export type Phase = {
-  /** Route id — `/timeline/2022-2023`. */
   id: string;
-  /** Printed as two mono lines, or one for a single year. */
   label: string;
-  /** Inclusive year span, so a phase can gather the records filed in it. */
+  /** Inclusive year span. */
   from: number;
   to: number;
   text: Pair;
@@ -15,11 +13,6 @@ export type Phase = {
   repos: { label: string; href: string }[];
 };
 
-/**
- * Five year-rows became three phases: a reader scanning a CV wants the shape of
- * the run, not an entry per calendar year. The detail did not go anywhere — it
- * is in the record modals, where someone who wants it will look.
- */
 export const phases: Phase[] = [
   {
     id: "2022-2023",
@@ -69,14 +62,9 @@ export const byPhase = (id: string) => phases.find((p) => p.id === id);
 
 export type StackRow = { name: string; months: number; group: "daily" | "product" };
 
-/** 36 months is the axis, because 36 is the longest thing on it. */
+/** The longest bar; raise it if a row goes over. */
 export const AXIS_MONTHS = 36;
 
-/**
- * Seven rows, not eighteen. Related tools share a row where they share a
- * number — the chart answers "what does he reach for", and eleven near-
- * identical bars answered it worse than four grouped ones.
- */
 export const stack: StackRow[] = [
   { name: "HTML · SCSS", months: 36, group: "daily" },
   { name: "JavaScript", months: 24, group: "daily" },
@@ -87,14 +75,9 @@ export const stack: StackRow[] = [
   { name: "Firebase · Supabase · SQL", months: 8, group: "product" },
 ];
 
-/** Everything real but not worth a bar of its own. */
 export const alsoInUse =
   "TYPESCRIPT · TAILWIND · FRAMER MOTION · PHP · PRISMA · VERCEL";
 
-/**
- * Tone is a recency band, not a skill level — and the number is printed beside
- * every bar, so the colour never carries meaning on its own.
- */
 export const band = (months: number) =>
   months >= 36
     ? "bg-bone"

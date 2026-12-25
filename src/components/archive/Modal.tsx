@@ -15,18 +15,6 @@ const FOCUSABLE =
 /** Matches the `.wipe-close` / `.scrim-close` keyframes in globals.css. */
 const EXIT_MS = 420;
 
-/**
- * — One modal, three kinds —
- *
- * A record, a concept and a timeline year are the same panel; only the fields
- * differ. Everything structural — the route, the scrim, the fixed bar, the
- * internal scroll, the focus trap, `← →`, ESC — lives here exactly once, so the
- * three kinds cannot drift apart.
- *
- * The panel scrolls internally rather than growing the page: the index behind
- * it keeps its scroll position, which is the whole reason the modal exists
- * instead of a route change.
- */
 export default function Modal({
   target,
   onClose,
@@ -42,30 +30,22 @@ export default function Modal({
   const { lang } = useLang();
   const panel = useRef<HTMLDivElement>(null);
 
-  /**
-   * The panel leaves the way it arrived, which means it has to outlive the
-   * decision to close it. Every close affordance — ESC, the backdrop, CLOSE ✕
-   * — sets this instead of calling `onClose`, so the component stays mounted
-   * for the length of the wipe and only then tells the route to drop it.
-   *
-   * The one close this cannot animate is the browser's own back button: that
-   * unmounts through `popstate` before this component hears about it. Fair
-   * enough — a browser navigation is not the panel's move to make.
-   */
   const [closing, setClosing] = useState(false);
-  // Also a ref, because the key handler must not re-register when it flips —
-  // that effect returns focus to the row on cleanup, so re-running it mid-exit
-  // would pull focus out of the panel before the wipe has finished.
+  // A ref too: re-running the key handler effect mid-exit would pull focus out of the panel.
   const closingRef = useRef(false);
   const requestClose = useCallback(() => {
     closingRef.current = true;
     setClosing(true);
   }, []);
 
+  // Going back from a record to its year reuses this instance, so reset `closing`.
+  useEffect(() => {
+    closingRef.current = false;
+    setClosing(false);
+  }, [target.kind, target.id]);
+
   useEffect(() => {
     if (!closing) return;
-    // Motion off means the wipe is 0.001ms, so waiting 420ms would just be a
-    // frozen panel. Leave immediately instead.
     if (!enabled) {
       onClose();
       return;
@@ -74,13 +54,7 @@ export default function Modal({
     return () => clearTimeout(id);
   }, [closing, enabled, onClose]);
 
-  // Siblings for `← →`. Each kind steps within its own run, never across.
-  //
-  // Memoised because `step` closes over it and the focus effect depends on
-  // `step`: a fresh array every render makes that effect re-run on every
-  // render, and its cleanup hands focus back to the row. Any render while the
-  // panel is open — a locale toggle, the close flag — would bounce focus out
-  // of the panel and back in.
+  // Memoised: a new array each render re-runs the focus effect, which bounces focus out of the panel.
   const ids = useMemo(
     () =>
       target.kind === "record"
@@ -101,16 +75,7 @@ export default function Modal({
     [ids, index, onStep, target.kind]
   );
 
-  // Page scroll is locked while the panel is open; the panel itself carries
-  // `data-lenis-prevent` so a wheel inside it scrolls the panel, not the page.
-  //
-  // Locking collapses the document to viewport height, and everything that
-  // remembers where the page was reads 0 off that collapsed document: the
-  // browser saves 0 as the history entry's scroll position, and Lenis syncs
-  // its own position to 0 on the scroll event the collapse fires. Closing then
-  // hands scroll back at the top of the archive instead of at the row you
-  // opened. So the position is taken before the lock and put back after it;
-  // Lenis re-syncs from the native scroll event that restore fires.
+  // Save the scroll position before locking: the locked page reads 0 and closing would jump to the top.
   useEffect(() => {
     const y = window.scrollY;
     const root = document.documentElement;
@@ -124,16 +89,10 @@ export default function Modal({
   useEffect(() => {
     const el = panel.current;
     if (!el) return;
-    // Whatever opened the modal gets focus back when it closes — the row.
     const opener = document.activeElement as HTMLElement | null;
-    // `preventScroll` on both: the panel is fixed and the row is restored to
-    // its own scroll position on close, so neither focus call has any business
-    // moving the page under it.
     el.focus({ preventScroll: true });
 
     const onKey = (e: KeyboardEvent) => {
-      // On its way out the panel answers to nothing: stepping to another
-      // record while it wipes away would swap the content mid-exit.
       if (closingRef.current) return;
       if (e.key === "Escape") {
         e.preventDefault();
@@ -171,7 +130,6 @@ export default function Modal({
     target.kind === "year" ? undefined : bySlug(target.id);
   const year = target.kind === "year" ? byPhase(target.id) : undefined;
 
-  // A URL that names nothing is a 404, not an empty panel.
   if (target.kind === "year" ? !year : !record) return null;
 
   const kindLabel = t(
@@ -190,7 +148,6 @@ export default function Modal({
         : ui.modal.stepYear,
     lang
   );
-  // A phase label is two mono lines on the page; as a title it is one span.
   const heading = record
     ? t(record.title, lang)
     : year!.label.split("\n").join("–");
@@ -200,16 +157,9 @@ export default function Modal({
 
   return (
     <div
-      // Backdrop dismissal lives on the overlay itself: a click that lands on
-      // the overlay and not on the panel closes. The dedicated scrim element
-      // that used to sit here was a `<button>` with `aria-hidden` — a control
-      // that is not a control — where ESC and CLOSE ✕ are the real affordances.
       onClick={(e) => {
         if (e.target === e.currentTarget) requestClose();
       }}
-      // Once it is leaving it stops taking clicks: the panel is still on
-      // screen for another 420ms, and a row underneath it must not be
-      // reachable through a panel that is on its way out.
       className={`fixed inset-0 z-[100] flex items-start justify-center overflow-hidden p-3 pt-6 lg:p-10 ${
         closing ? "pointer-events-none" : ""
       }`}
@@ -219,7 +169,6 @@ export default function Modal({
         <title>{`Jason Ng — ${heading}`}</title>
       </Head>
 
-      {/* Scrim: the index stays visible underneath, dimmed and screened. */}
       <div
         aria-hidden
         className={`pointer-events-none absolute inset-0 bg-[rgba(11,11,11,0.82)] bg-[radial-gradient(rgba(11,11,11,0.6)_1px,transparent_1.4px)] bg-[length:6px_6px] ${
@@ -238,7 +187,6 @@ export default function Modal({
           enabled ? (closing ? "wipe-close" : "wipe-down") : ""
         }`}
       >
-        {/* Modal bar — fixed while the record body scrolls under it. */}
         <div className="mb-6 flex shrink-0 flex-wrap items-center justify-between gap-3 border-b border-rule pb-3.5 font-mono text-label text-g6 lg:mb-7">
           <span className="flex flex-wrap items-center gap-3 lg:gap-5">
             <span className="text-bone">
@@ -260,7 +208,11 @@ export default function Modal({
           </span>
         </div>
 
-        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
+        {/* Keyed by record: stepping starts at the top, with REGRET sealed. */}
+        <div
+          key={target.id}
+          className="min-h-0 flex-1 overflow-y-auto overscroll-contain"
+        >
           {record ? (
             <RecordBody record={record} stepLabel={stepLabel} />
           ) : (

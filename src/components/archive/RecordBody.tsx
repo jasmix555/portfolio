@@ -5,16 +5,11 @@ import { bodyFace, headline, t, ui, type Pair } from "./i18n";
 import Redaction from "./Redaction";
 import GlyphResolve from "./GlyphResolve";
 
-/** Route change: 3 steps of 60ms, at most 3 glyphs live. */
 const ROUTE_RESOLVE = { steps: 3, stepMs: 60, maxBlocks: 3 };
 
-/** `PERIOD` / `2024/11—2025/02` — one cell of the metadata strip. */
 function Cell({ label, children }: { label: string; children: React.ReactNode }) {
   return (
-    // `min-w-0`: a grid item defaults to `min-width: auto`, and with the
-    // global `word-break: keep-all` a Japanese award or role is one
-    // unbreakable run — the track would size to it and push the strip past the
-    // panel on a phone.
+    // min-w-0: with `word-break: keep-all`, long Japanese text would widen the strip past a phone screen.
     <div className="min-w-0 bg-ground px-4 py-4 lg:first:pl-0 lg:last:pr-0">
       <div className="font-mono text-label text-g6">{label}</div>
       <div className="mt-1.5 font-mono text-[13px] text-bone">{children}</div>
@@ -22,7 +17,6 @@ function Cell({ label, children }: { label: string; children: React.ReactNode })
   );
 }
 
-/** `PROBLEM` + its paragraph — a `110px 1fr` pair over a hairline. */
 function Field({ label, text }: { label: string; text: string }) {
   const { lang } = useLang();
   return (
@@ -33,7 +27,6 @@ function Field({ label, text }: { label: string; text: string }) {
   );
 }
 
-/** One of the three review panels. REGRET is the one that arrives sealed. */
 function ReviewPanel({
   label,
   text,
@@ -61,7 +54,7 @@ function ReviewPanel({
       {!text ? (
         <>
           {keyEl}
-          <p className="mt-4 font-mono text-[13px] text-g5">
+          <p className="mt-4 font-mono text-[13px] text-g6">
             {t(ui.modal.notWritten, lang)}
           </p>
         </>
@@ -94,28 +87,15 @@ export default function RecordBody({
   const award = record.awardLong ?? record.award;
   const hasAward = t(record.award, lang) !== "—";
   const hasHours = record.hours !== "—";
-  // No case study written for this record — the summary is what exists, so
-  // print that rather than three empty headings.
   const overview = study ? null : summary(record);
 
   return (
     <>
-      {/* Header */}
-      {/* On a phone the file number takes its own line: beside the title it
-          costs 52px of a 308px column, which is the difference between the
-          record's name fitting and breaking across two lines. */}
       <div className="grid gap-2 border-b border-g5 pb-5 lg:grid-cols-[52px_1fr_auto] lg:items-end lg:gap-5">
         <span className="font-mono text-label text-signal">
           <GlyphResolve key={`n${record.slug}`} text={record.rec} {...ROUTE_RESOLVE} />
         </span>
         <div className="min-w-0">
-          {/* Route change: the incoming heading and its label resolve in 180ms.
-              Nothing else moves — no layout, no nav, no background.
-
-              Two size ladders, because the two locales are different kinds of
-              string: JP titles are phrases (記憶のタイムカプセル is ten glyphs
-              where "Reminiscape" is one word), and a phone panel gives the
-              title ~308px either way. */}
           <h2
             className={`break-words ${headline(
               lang,
@@ -137,15 +117,11 @@ export default function RecordBody({
             {t(record.subtitle, lang)}
           </div>
         </div>
-        <span className="whitespace-nowrap font-mono text-label text-g5 lg:text-right">
+        <span className="whitespace-nowrap font-mono text-label text-g6 lg:text-right">
           {stepLabel}
         </span>
       </div>
 
-      {/* Metadata strip — hairlines come from the 1px gap, so no cell can
-          double up a rule against its neighbour. The columns are auto rather
-          than a fixed six: a record with no hours and no award prints four
-          cells that divide the width, not four cells and two empty tracks. */}
       <div className="grid grid-cols-2 gap-px border-b border-rule bg-rule lg:auto-cols-fr lg:grid-flow-col lg:grid-cols-none">
         <Cell label={t(ui.modal.period, lang)}>{record.period}</Cell>
         {hasHours && (
@@ -190,7 +166,6 @@ export default function RecordBody({
         </Cell>
       </div>
 
-      {/* Body */}
       <div
         className={`mt-8 grid gap-8 lg:mt-10 lg:gap-16 ${
           thumb ? "lg:grid-cols-[1fr_496px]" : ""
@@ -215,19 +190,18 @@ export default function RecordBody({
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={thumb}
-              alt=""
+              alt={t(record.title, lang)}
               width={496}
               height={310}
               className="block aspect-[496/310] w-full border border-rule object-cover brightness-90 contrast-[1.3] grayscale transition-[filter] duration-quick ease-snap hover:brightness-100 hover:contrast-[1.06] hover:saturate-[1.04] hover:grayscale-0"
             />
-            <div className="mt-2.5 font-mono text-[12px] tracking-meta text-g5">
+            <div className="mt-2.5 font-mono text-[12px] tracking-meta text-g6">
               FIG {record.rec}.1 — SCREEN CAPTURE
             </div>
           </div>
         )}
       </div>
 
-      {/* Review band */}
       <div className="mt-12 border-t-[3px] border-bone pt-6 lg:mt-14">
         <div className="flex flex-wrap items-baseline gap-3 lg:gap-5">
           <h3

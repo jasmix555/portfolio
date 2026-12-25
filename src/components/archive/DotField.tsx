@@ -1,79 +1,29 @@
 import { useEffect, useRef } from "react";
 import { useMotionEnabled } from "../MotionToggle";
 
-/**
- * Identity layer — the interference dot field.
- *
- * A lattice of bone dots whose alpha comes from two wave sources beating
- * against each other, so the ground pulses in a moiré that never repeats
- * cleanly. Over that, scroll *velocity* gates a thin scatter of cells that
- * brighten and decay. At rest almost nothing fires: the ground is alive only
- * while the reader moves, so it can never compete with reading.
- *
- * The flare is deliberately under-tuned — enough to register that the ground
- * responded, not enough to look at. Every number worth turning is a named
- * constant below; everything under them is just the lattice.
- *
- * The randomness is hashed off each cell's coordinates rather than generated
- * per frame, so a given scroll offset always resolves the same cells. That is
- * what makes it read as the ground being *read* rather than as static.
- *
- * The canvas paints its own opaque ground fill, which is what hides the static
- * CSS halftone in globals.css: same negative z-index, later in tree order.
- */
-
-/* — The grain —
-   Bigger marks, fewer of them. The study's 12px/1.5px read as a fine screen
-   that turned to noise at any distance; an 18px pitch with a 4.4px dot puts
-   almost the same amount of ink on the page in marks you can actually resolve
-   as marks. Coverage is what stays constant when you trade pitch for radius:
-   π·R² / PITCH², here about 4.7% either way. */
 const PITCH = 18;
 const R = 2.2;
 
-/* — The ink —
-   The lattice runs LATTICE_MIN → LATTICE_MIN + LATTICE_RANGE. Two wave sources
-   beating against each other move each dot through that range. Keep the whole
-   thing under FLARE_A: the bucket ladder is scaled to the brightest alpha the
-   field ever draws, so raising the ceiling costs the lattice its resolution. */
-const LATTICE_MIN = 0.03;
-const LATTICE_RANGE = 0.055;
+/* The dots sit behind grey text: check contrast before raising LATTICE_* or FLARE_A.
+   FLARE_MOVE makes the ground busier. */
+const LATTICE_MIN = 0.05;
+const LATTICE_RANGE = 0.08;
 
-/* — The flare —
-   Turn FLARE_MOVE up for a busier ground, FLARE_A up for a brighter one. The
-   study ran 0.012 / 0.10 / 0.30 and read as snow on the page: at full velocity
-   roughly one cell in seven was lit at the ceiling alpha, which is a lot of
-   white to put behind body copy. These are a third of the density at half the
-   brightness — the ground reports that it noticed you scrolled, and then goes
-   back to being a ground. */
-/** How many cells are lit when the page is still. */
 const FLARE_REST = 0.004;
-/** How many more are lit at full scroll velocity. */
-const FLARE_MOVE = 0.03;
-/** Peak alpha of a lit bone dot. */
-const FLARE_A = 0.16;
-/** Cells above this hash flare in signal instead of bone — the rare one. */
+const FLARE_MOVE = 0.04;
+const FLARE_A = 0.23;
 const FLARE_RED = 0.93;
 
-/** Alpha is quantised so the field draws as 14 paths, not 6,000 fillStyles.
-    The ladder spans 0 → the brightest alpha drawn, so no bucket is wasted. */
+/** Alpha is quantised so the field draws as a few paths, not one fill per dot. */
 const BUCKETS = 14;
 const MAXA = FLARE_A;
-/** 30fps. The field is texture; it does not need to be smooth, it needs to be cheap. */
 const FRAME_MS = 33;
 
-/** Deterministic per-cell value — the "random" that is stable under scroll. */
 const hash = (x: number, y: number) => {
   const s = Math.sin(x * 12.9898 + y * 78.233) * 43758.5453;
   return s - Math.floor(s);
 };
 
-/**
- * Everything about a cell that depends only on where it is, computed once per
- * resize instead of 30 times a second. At 1920×1080 that is 6,400 cells; the
- * three hashes and two distances per cell are what would otherwise make this
- * a quarter of a million transcendental calls a second.
- */
 function buildCells(w: number, h: number) {
   const cols = Math.ceil(w / PITCH);
   const rows = Math.ceil(h / PITCH);
@@ -82,12 +32,9 @@ function buildCells(w: number, h: number) {
     n,
     x: new Float32Array(n),
     y: new Float32Array(n),
-    // Phase offsets of the two wave sources, pre-scaled.
     k1: new Float32Array(n),
     k2: new Float32Array(n),
-    // Flare: `h` is where the cell sits in its cycle, `drive` how fast that
-    // cycle advances with scroll, `dwell` how long it stays lit. Three
-    // independent hashes, so cells fire at their own pace instead of marching.
+    // h: place in the flare cycle, drive: speed with scroll, dwell: how long it stays lit.
     h: new Float32Array(n),
     drive: new Float32Array(n),
     dwell: new Float32Array(n),
@@ -125,14 +72,10 @@ function Field({ assemble }: { assemble: boolean }) {
     let cells = buildCells(1, 1);
     let w = 0;
     let h = 0;
-    // The loop's clock, declared up here because `size` repaints off it.
     let last = 0;
 
     const size = () => {
-      // `clientWidth`, not `innerWidth`: the canvas box is `fixed inset-0`,
-      // which stops at the scrollbar. Sizing the backing store to the window
-      // instead leaves the field squashed by the scrollbar's width and out of
-      // register with the CSS halftone it paints over.
+      // clientWidth, not innerWidth: the canvas stops at the scrollbar.
       w = document.documentElement.clientWidth;
       h = document.documentElement.clientHeight;
       const dpr = Math.min(2, window.devicePixelRatio || 1);
@@ -140,17 +83,10 @@ function Field({ assemble }: { assemble: boolean }) {
       canvas.height = Math.round(h * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       cells = buildCells(w, h);
-      // Writing `canvas.width` clears the canvas, and the loop only paints
-      // every 33ms — so a drag-resize, which fires this every frame, leaves the
-      // ground blank for most of the drag. What shows through is the much
-      // fainter static halftone, and the strip the drag just exposed on the
-      // right reads as a hole in the field. Repaint on the spot instead: the
-      // whole point of the 30fps gate is the wave, and a resize is not the
-      // wave.
+      // Resizing clears the canvas, so repaint now instead of waiting for the loop.
       draw(last / 1000);
     };
 
-    // Scroll position drives the flare; velocity decides how much of it fires.
     let scroll = window.scrollY;
     let lastY = scroll;
     let vel = 0;
@@ -161,7 +97,6 @@ function Field({ assemble }: { assemble: boolean }) {
       scroll = y;
     };
 
-    // Reused between frames: `length = 0` keeps the backing stores allocated.
     const paths: number[][] = [];
     for (let b = 0; b < BUCKETS; b++) paths.push([]);
     const signal: number[] = [];
@@ -180,16 +115,10 @@ function Field({ assemble }: { assemble: boolean }) {
         const band = gate * cells.dwell[i];
         const phase = (cells.h[i] + scroll * cells.drive[i]) % 1;
         if (phase < band) {
-          // `k` is how far into its dwell the cell is: 1 at the moment it
-          // catches, 0 as it lets go. Radius barely moves — a dot that swells
-          // reads as a bubble, and this is a grain of light coming up.
           const k = 1 - phase / band;
           if (cells.red[i]) {
-            signal.push(cells.x[i], cells.y[i], R + 0.4 * k, 0.04 + 0.12 * k);
+            signal.push(cells.x[i], cells.y[i], R + 0.4 * k, 0.06 + 0.18 * k);
           } else {
-            // Ramped from the lattice floor, not from nothing: a flare that
-            // decayed to zero would leave a hole where a dot ought to be, and
-            // the field would read as pitted rather than lit.
             const a = LATTICE_MIN + (FLARE_A - LATTICE_MIN) * k;
             const b = ((a / MAXA) * BUCKETS) | 0;
             paths[b < BUCKETS - 1 ? b : BUCKETS - 1].push(
@@ -212,13 +141,11 @@ function Field({ assemble }: { assemble: boolean }) {
         ctx.fillStyle = `rgba(242,240,235,${(((b + 0.5) / BUCKETS) * MAXA).toFixed(3)})`;
         ctx.beginPath();
         for (let i = 0; i < list.length; i += 3) {
-          // `moveTo` before each arc, or the fill strings them into one path.
           ctx.moveTo(list[i] + list[i + 2], list[i + 1]);
           ctx.arc(list[i], list[i + 1], list[i + 2], 0, 6.283);
         }
         ctx.fill();
       }
-      // Signal dots carry their own alpha, so they cannot share a path.
       for (let i = 0; i < signal.length; i += 4) {
         ctx.fillStyle = `rgba(229,57,10,${signal[i + 3].toFixed(3)})`;
         ctx.beginPath();
@@ -264,9 +191,6 @@ function Field({ assemble }: { assemble: boolean }) {
     <canvas
       ref={ref}
       aria-hidden
-      // z-index −1 and later in tree order than `body::before`: the opaque
-      // ground fill covers the static halftone, and `body::after` — the column
-      // rules — still paints on top of both.
       className={`pointer-events-none fixed inset-0 z-[-1] block h-full w-full ${
         assemble ? "load-ground" : ""
       }`}
@@ -274,11 +198,6 @@ function Field({ assemble }: { assemble: boolean }) {
   );
 }
 
-/**
- * Under reduced motion the canvas is not mounted at all — the ground falls
- * back to the static CSS print in `globals.css`, which is a legitimate state
- * of the design rather than a degraded one.
- */
 export default function DotField({ assemble = false }: { assemble?: boolean }) {
   const { enabled } = useMotionEnabled();
   return enabled ? <Field assemble={assemble} /> : null;

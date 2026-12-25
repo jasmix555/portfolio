@@ -1,42 +1,14 @@
 export type Lang = "en" | "jp";
 export type Pair = { en: string; jp: string };
 
-/** Pick one side of a pair. The only way copy reaches the page. */
 export const t = (p: Pair, lang: Lang) => p[lang];
 
-/**
- * — Two locales, never mixed —
- *
- * There is no `bilingual()` any more. The old helper split a stored "JP\n\nEN"
- * blob at render time and fell back to the *same* string for both languages
- * when the separator was missing — which is exactly how a half-translated line
- * reaches the page. Every string below carries a real entry on both sides, and
- * anything derived from `works.ts` is split once in `records.ts` where a
- * missing separator is a loud authoring error rather than a silent leak.
- *
- * Latin stays Latin in both locales: numbers, stack names, routes, `REC`,
- * `ESC`, `CV.PDF`. Those are data, not copy.
- */
-
-/**
- * Display headings, per locale — face, tracking *and* metrics together.
- *
- * The two locales cannot share a size or a line-height. A CJK glyph fills its
- * em box where a Latin letter takes about half, so the same phrase needs
- * roughly two-thirds the size to occupy the same measure. And the line-height
- * has to go *up*, not down: Latin display type survives 0.84 because caps
- * leave slack above and below, while two lines of Zen Kaku at 0.86 overlap
- * outright — which is the air the handoff means when it calls JP "looser".
- *
- * Callers pass the size + leading for each side, so a heading can never be
- * measured for Latin and then handed a Japanese string.
- */
+/** Japanese needs its own size and leading: CJK glyphs fill the em box. */
 export const headline = (lang: Lang, en: string, jp: string) =>
   lang === "jp"
     ? `font-jp font-black tracking-[-0.02em] ${jp}`
     : `font-extrabold tracking-[-0.045em] [font-stretch:112%] ${en}`;
 
-/** Body copy: JP sits at 1.9 so both locales lock to the same 8px grid. */
 export const bodyFace = (lang: Lang) =>
   lang === "jp" ? "font-jp jp-wrap text-body-jp" : "text-body";
 
@@ -51,7 +23,7 @@ export const ui = {
     wordmarkShort: { en: "ARCHIVE", jp: "アーカイブ" },
     menu: { en: "MENU", jp: "メニュー" },
     menuClose: { en: "CLOSE ×", jp: "閉じる ×" },
-    skip: { en: "SKIP TO RECORDS", jp: "本文へスキップ" },
+    skip: { en: "SKIP TO CONTENT", jp: "本文へスキップ" },
   },
 
   hero: {
@@ -149,14 +121,12 @@ export const ui = {
   redact: {
     sealed: { en: "PRESS AND HOLD TO UNSEAL", jp: "長押しで表示" },
     holding: { en: "READING… HOLD", jp: "読み込み中… そのまま長押し" },
-    open: { en: "RELEASED — CLICK TO RE-REDACT", jp: "表示中 — クリックで再封" },
+    open: { en: "RELEASED", jp: "表示中" },
     still: { en: "REDACTED — TAP TO UNSEAL", jp: "非表示 — タップで表示" },
   },
 
   ideas: {
     label: { en: "02 / IDEAS", jp: "02 / 構想" },
-    // Not "unshipped by choice": SpaceLang shipped, is live, and won two
-    // prizes. Both were built for competitions, which is the true common thread.
     count: { en: "CONCEPT RECORDS · COMPETITION BUILDS", jp: "件の構想 · コンペ制作" },
     head: { en: "Ideas before\nproducts.", jp: "完成品より\n先に構想を。" },
     standfirst: {
@@ -173,7 +143,6 @@ export const ui = {
       en: "NG / JASON\nOSAKA · JP\nINDONESIAN\nGRAD 2025\nFRONTEND / FULL-STACK",
       jp: "NG / JASON\n大阪・日本\nインドネシア国籍\n2025年卒\nフロントエンド / フルスタック",
     },
-    // — Glance strip: the four figures a five-second read should land on. —
     glanceYears: {
       en: "YEARS BUILDING\nINTERFACES · SINCE 2022",
       jp: "インターフェース制作\n2022年から",
@@ -205,16 +174,7 @@ export const ui = {
 
   contact: {
     label: { en: "END OF ARCHIVE", jp: "記録終わり" },
-    // Not 採用してください。— as a headline that is a plea, and Japanese reads
-    // a bare 〜してください imperative at display size as either begging or an
-    // order. The confident register for this is an invitation; the ask itself
-    // is carried by the line under it.
-    // Broken after 一緒に by hand: with `keep-all` the line has no other place
-    // to give, and ten characters at display size are wider than the column.
     head: { en: "HIRE ME.", jp: "一緒に\n働きませんか。" },
-    // Third line lifts to bone — it is the one that answers "can I hire him".
-    // 募集中 is what the company posting the role says, not the person after
-    // it; from this side it is 求職中.
     open: {
       en: "OPEN TO FRONTEND AND\nFULL-STACK ROLES.",
       jp: "フロントエンド・\nフルスタック職で求職中。",
@@ -228,7 +188,7 @@ export const ui = {
 
   buttons: {
     mail: { en: "MAIL ↗", jp: "メール ↗" },
-    cv: { en: "CV.PDF ↓", jp: "履歴書 ↓" },
+    cv: { en: "CV.PDF ↓", jp: "職務経歴書 ↓" },
     github: { en: "GITHUB ↗", jp: "GITHUB ↗" },
     linkedin: { en: "LINKEDIN ↗", jp: "LINKEDIN ↗" },
     wantedly: { en: "WANTEDLY ↗", jp: "WANTEDLY ↗" },

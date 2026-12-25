@@ -18,24 +18,12 @@ const SITE = "https://portfolio-v2-one-ecru.vercel.app";
 
 const OG_LOCALE = { en: "en_US", jp: "ja_JP" } as const;
 
-/**
- * The whole archive is one page. `/records/[slug]`, `/ideas/[slug]` and
- * `/timeline/[year]` render this same component with a modal open over it, so
- * a shared link server-renders the index behind the record rather than a
- * detached detail page.
- */
+/** The record, idea and timeline routes render this same page with a modal open. */
 export default function Portfolio() {
   const { target, query, open, step, close, patchQuery } = useArchiveRoute();
   const { lang } = useLang();
 
-  // First open assembles; a shared record link does not. `target` is parsed
-  // from the path during render, so this is decided on the server and the
-  // whole sequence is CSS that never has to be taken back.
-  //
-  // Frozen at mount rather than read live: `target` returns to null every time
-  // a modal closes, and a live read hands the nav, hero and ground their load
-  // classes back — the whole 940ms assembly replaying behind a panel that is
-  // still wiping away.
+  // Frozen at mount: `target` returns to null on close, which would replay the intro.
   const [assemble] = useState(() => !target);
 
   return (
@@ -48,15 +36,11 @@ export default function Portfolio() {
         />
         <meta name="theme-color" content="#0B0B0B" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
-        {/* Canonical follows the locale. hreflang only counts when each version
-            is canonical to itself — point them all at `/` and the alternates
-            below are declared and then ignored. */}
+        {/* Each locale must be its own canonical, or hreflang is ignored. */}
         <link rel="canonical" href={`${SITE}/?lang=${lang}`} />
-        {/* `ja`, not `jp`: `jp` is the country code. `jp` is only ever this
-            codebase’s internal shorthand for the locale. */}
+        {/* `ja`, not `jp`: `jp` is the country code. */}
         <link rel="alternate" hrefLang="en" href={`${SITE}/?lang=en`} />
         <link rel="alternate" hrefLang="ja" href={`${SITE}/?lang=jp`} />
-        {/* Unparameterised: the version that picks itself from the visitor. */}
         <link rel="alternate" hrefLang="x-default" href={`${SITE}/`} />
         <meta property="og:type" content="website" />
         <meta property="og:site_name" content="Jason Ng" />

@@ -7,8 +7,6 @@
   --ground: #0b0b0b;
   --bone: #f2f0eb;
   --signal: #e5390a;
-  /* The one reveal curve. Named here so the token classes below and the
-     assembly cannot drift apart. */
   --snap: cubic-bezier(0.2, 0, 0, 1);
 }
 
@@ -25,26 +23,15 @@ body {
   overflow-x: hidden;
 }
 
-/* — Identity layer — the ground behind the archive.
-   The dots are a canvas (DotField.tsx). All that lives here is the static
-   halftone print, and it only ever shows when the canvas is not mounted: with
-   no JS, or under reduced motion. That print is a legitimate state of the
-   design rather than a fallback — the same ground, not reading.
-
-   The 96px column rules that used to slide across this layer are gone. */
+/* Static halftone, seen only when DotField's canvas isn't mounted. Same pitch and dot size. */
 body::before {
   content: "";
   position: fixed;
   z-index: -1;
   pointer-events: none;
   inset: 0;
-  /* Same 18px pitch and same 4.4px dot as the canvas lattice, so the moving
-     ground and the still one are the same grain. The canvas paints its own
-     opaque ground fill over this when it mounts, which is what hides it —
-     same negative z-index, later in tree order. Nothing has to co-ordinate
-     and there is no class to keep in sync. */
   background-image: radial-gradient(
-    rgba(242, 240, 235, 0.026) 2.2px,
+    rgba(242, 240, 235, 0.04) 2.2px,
     transparent 2.8px
   );
   background-size: 18px 18px;
@@ -55,7 +42,6 @@ body::before {
   color: var(--ground);
 }
 
-/* Focus is never animated and never removed. 2px signal, offset 2px. */
 :focus:not(:focus-visible) {
   outline: none;
 }
@@ -64,7 +50,6 @@ body::before {
   outline-offset: 2px;
 }
 
-/* — Archive scrollbar: ground track, g3 thumb, no radius — */
 ::-webkit-scrollbar {
   width: 11px;
 }
@@ -78,14 +63,11 @@ body::before {
   background: #4a4a4a;
 }
 
-/* Break Japanese at natural phrase boundaries where the browser supports it. */
 .jp-wrap {
   line-break: strict;
   word-break: auto-phrase;
 }
 
-/* Reduced motion is the same document with the wipes removed, not a degraded
-   one — every element still paints at its final state. */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -97,15 +79,8 @@ body::before {
   }
 }
 
-/* — Reveals — clip-path wipes, never fades. The final state is the element's
-   own default and the "from" lives only inside the keyframe, so a wipe that
-   never runs leaves the content visible instead of clipped away. Stagger is
-   set per element with --delay.
-
-   Every clip-path wipe fills `backwards`, never `both`: `both` would hold the
-   last keyframe, `inset(0)`, for as long as the page is open — a permanent clip
-   at the element's border box that cuts off anything hanging outside it (the
-   last glyph of a tight-tracked headline, a thumbnail scaling up on hover). */
+/* The final state is the element's default, so a wipe that never runs stays visible.
+   Fill `backwards`, never `both`, or the clip stays and cuts off overhang. */
 @keyframes wipe-down {
   from {
     clip-path: inset(0 0 100% 0);
@@ -129,16 +104,6 @@ body::before {
   animation: wipe-right 180ms cubic-bezier(0.2, 0, 0, 1) var(--delay, 0ms) backwards;
 }
 
-/* — Scroll reveal — seven tokens, and the only three moves they make —
-
-   Everything on the page reveals. What stops that feeling like a page you are
-   waiting on is that duration is proportional to ink: display type is the
-   slowest thing here and body copy the fastest, fired 140px before it can be
-   read. One reveal per thought — a paragraph clips as one block, the ledger as
-   one strip, never line by line or cell by cell.
-
-   Direction carries meaning: horizontal along rows, vertical down through
-   blocks and display type. */
 @keyframes rv-down {
   from {
     clip-path: inset(0 0 100% 0);
@@ -164,11 +129,9 @@ body::before {
   }
 }
 
-/* Biggest ink, longest travel. */
 .rv-display {
   animation: rv-down 620ms var(--snap) var(--delay, 0ms) backwards;
 }
-/* The 3px rule draws first, always; its head follows 80ms behind. */
 .rv-rule {
   transform-origin: left center;
   animation: rv-scale 620ms var(--snap) var(--delay, 0ms) both;
@@ -176,36 +139,21 @@ body::before {
 .rv-head {
   animation: rv-down 620ms var(--snap) calc(80ms + var(--delay, 0ms)) backwards;
 }
-/* A register is one object. Cell by cell would make it a list of numbers. */
 .rv-strip {
   animation: rv-down 560ms var(--snap) var(--delay, 0ms) backwards;
 }
-/* The one earned stagger on the site. */
 .rv-row {
   animation: rv-right 260ms var(--snap) var(--delay, 0ms) backwards;
 }
-/* The number beside a bar is printed from frame 0 — only the bar moves, so
-   the value is never information living inside an animation. */
 .rv-bar {
   transform-origin: left center;
   animation: rv-scale 520ms var(--snap) var(--delay, 0ms) both;
 }
-/* Fastest token on the page, and it trails its own heading. */
 .rv-text {
   animation: rv-down 280ms var(--snap) calc(160ms + var(--delay, 0ms)) backwards;
 }
 
-/* Waiting its turn. A scroll reveal on something already on the page is not a
-   reveal, so anything the driver is holding starts here and swaps to its token
-   class when its turn comes.
-
-   The guard is the whole point of writing it this way. `scripting: enabled` is
-   false without JS, and `no-preference` is false for a reader who asked for
-   less motion — in either case these rules never apply and the content is
-   simply on the page, because a reveal that cannot run must not be able to
-   hide anything. A browser too old for the `scripting` feature also falls
-   through to visible. No class to set, no script to run before paint, and
-   nothing to go wrong between the server's HTML and the first frame. */
+/* Held only with scripting and motion allowed, so a reveal that can't run hides nothing. */
 @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
   .reveal-down {
     clip-path: inset(0 0 100% 0);
@@ -221,18 +169,6 @@ body::before {
   transform-origin: left center;
 }
 
-/* — First open — assembly —
-
-   No slate, no logo, no spinner, and no overlay element of any kind: the
-   layers already on the page arrive in order. A stalled frame loop, a failed
-   bundle or a crawler gets a finished page, because every element's final
-   state is its own default and the whole sequence is CSS.
-
-   940ms end to end. The classes are printed by the server on the index only —
-   `useArchiveRoute` knows from the path whether a modal is named, and someone
-   who followed a link to a record asked for that record, not for the intro —
-   and the media query is what excludes a reader who wants less motion. No JS
-   decides anything, so nothing can paint the page and then take it away. */
 @keyframes pl-fade {
   from {
     opacity: 0;
@@ -242,16 +178,13 @@ body::before {
   }
 }
 @media (prefers-reduced-motion: no-preference) {
-  /* 0—640ms: the ground comes up under everything else. */
   .load-ground {
     animation: pl-fade 560ms var(--snap) 80ms both;
   }
-  /* 180—600ms: the header hairline draws from the left. */
   .load-rule {
     transform-origin: left center;
     animation: rv-scale 420ms var(--snap) 180ms both;
   }
-  /* 300—940ms: nav, meta + headline, ledger, spine — 60ms steps. */
   .load-1 {
     animation: rv-down 420ms var(--snap) 300ms backwards;
   }
@@ -266,16 +199,11 @@ body::before {
   }
 }
 
-/* — Modal — the page behind stops scrolling while a record is open. The panel
-   itself carries `data-lenis-prevent`, so a wheel inside it scrolls the panel
-   natively instead of being intercepted by Lenis and going nowhere. */
 html.modal-open,
 html.modal-open body {
   overflow: hidden;
 }
 
-/* The scrim is the one thing on the site that fades — it is not content, it is
-   the absence of content, and a wipe would read as a shutter. */
 @keyframes scrim-in {
   from {
     opacity: 0;
@@ -288,13 +216,7 @@ html.modal-open body {
   animation: scrim-in 420ms cubic-bezier(0.2, 0, 0, 1) both;
 }
 
-/* — Closing the panel — the open run backwards, not a different move. The
-   panel retracts to the top edge it came out of and the scrim goes with it.
-   `both` holds the end state, so the last frame is an empty overlay rather
-   than a flash of the panel at full size before React unmounts it.
-
-   Under reduced motion the global rule above collapses these to 0.001ms and
-   the JS drops the wait to match, so the close stays instant. */
+/* `both` holds the last frame until React unmounts the panel. */
 @keyframes wipe-close {
   from {
     clip-path: inset(0);
@@ -318,8 +240,6 @@ html.modal-open body {
   animation: scrim-close 420ms cubic-bezier(0.2, 0, 0, 1) both;
 }
 
-/* Press-and-hold progress rule. Linear on purpose: it is a timer, and an eased
-   timer lies about how much of the hold is left. */
 @keyframes hold-fill {
   from {
     transform: scaleX(0);
@@ -332,10 +252,7 @@ html.modal-open body {
   animation: hold-fill 600ms linear both;
 }
 
-/* Two containers take focus without being controls: the modal panel, so the
-   focus trap has an anchor, and a section after a nav jump, so the keyboard
-   carries on from where the page landed. Neither should draw a ring for it.
-   Every real control inside them still does. */
+/* Focused by script, not controls: no ring. */
 [tabindex="-1"]:focus,
 [role="dialog"]:focus,
 [tabindex="-1"]:focus-visible,
@@ -343,27 +260,20 @@ html.modal-open body {
   outline: none;
 }
 
-/* Anchor targets clear the fixed 56px bar. Without this, `#records` scrolls
-   its own `01 / RECORDS` label under the nav and the section looks decapitated. */
+/* Clears the fixed nav bar; keep in step with NAV_OFFSET in ArchiveNav.tsx. */
 :target,
 section[id],
 footer[id] {
   scroll-margin-top: 72px;
 }
 
-/* No 300ms tap delay on anything that responds to a tap. */
 a,
 button,
 [role="button"] {
   touch-action: manipulation;
 }
 
-/* — Wrapping, both scripts —
-   `keep-all` + `line-break: strict` make Japanese obey kinsoku: no line may
-   start with a small kana or a closing bracket, and a compound is not split
-   mid-word. `break-word` is the escape hatch for a token with no break
-   opportunity at all (a long URL), and `pretty` stops Latin headings leaving
-   a single word stranded on the last line. */
+/* Japanese line-breaking rules (kinsoku), with break-word for long URLs. */
 html {
   word-break: keep-all;
   line-break: strict;
